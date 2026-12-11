@@ -1,0 +1,10 @@
+services:
+  wattpad-proxy:
+    build: .
+    image: wattpad-j2me-proxy:latest
+    ports:
+      - "${PORT:-8080}:80"
+    environment:
+      PROXY_ALLOWED_HOSTS: "${PROXY_ALLOWED_HOSTS:-img.wattpad.com,wattpad.com,a.wattpad.com,wp.wattpad.com}"
+      PROXY_MAX_BYTES: "${PROXY_MAX_BYTES:-8388608}"
+    restart: unless-stopped
