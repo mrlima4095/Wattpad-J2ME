@@ -312,7 +312,7 @@ public final class WattpadApi {
   }
 
   private static String route(String url) {
-    return url;
+    return SettingsManager.getInstance().routeHttp(url);
   }
 
   /**

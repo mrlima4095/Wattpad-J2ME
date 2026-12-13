@@ -5,6 +5,7 @@ import cc.nnproject.json.JSONException;
 import cc.nnproject.json.JSONObject;
 import javax.microedition.rms.RecordStoreException;
 import wattpad.util.Lang;
+import wattpad.util.Utils;
 
 /** Persistent settings for the standalone Wattpad MIDlet (RMS-backed). */
 public class SettingsManager {
@@ -60,7 +61,7 @@ public class SettingsManager {
     settings.put("wattpadMature", Configuration.WATTPAD_MATURE_OFF);
     settings.put("wattpadLanguage", 0);
     settings.put("thumbnails", Configuration.THUMBNAILS_ON);
-    settings.put("httpProxy", "");
+    settings.put("httpProxy", Configuration.DEFAULT_HTTP_PROXY);
     return settings;
   }
 
@@ -77,6 +78,17 @@ public class SettingsManager {
         settings.put(keys[i], def.get(keys[i]));
         changed = true;
       }
+    }
+    // Older builds stored an empty proxy and sent https URLs straight to Wattpad, which fails on
+    // most phones. Fill it once with the default; after that an empty value is a deliberate opt-out.
+    if (!settings.has("proxyMigrated")) {
+      String storedProxy = settings.getString("httpProxy", "");
+      if (storedProxy == null || storedProxy.length() == 0) {
+        settings.put("httpProxy", Configuration.DEFAULT_HTTP_PROXY);
+        changed = true;
+      }
+      settings.put("proxyMigrated", 1);
+      changed = true;
     }
     if (changed) {
       saveSettings(settings);
@@ -96,7 +108,7 @@ public class SettingsManager {
     currentWattpadMature = settings.getInt("wattpadMature", Configuration.WATTPAD_MATURE_OFF);
     currentWattpadLanguage = settings.getInt("wattpadLanguage", 0);
     currentThumbnails = settings.getInt("thumbnails", Configuration.THUMBNAILS_ON);
-    currentHttpProxy = settings.getString("httpProxy", "");
+    currentHttpProxy = settings.getString("httpProxy", Configuration.DEFAULT_HTTP_PROXY);
   }
 
   private synchronized void saveSettings(JSONObject settings) {
@@ -129,5 +141,45 @@ public class SettingsManager {
   public int getCurrentThumbnails() { return currentThumbnails; }
   public void saveCurrentThumbnails(int v) throws JSONException { JSONObject s=settings(); s.put("thumbnails", v); saveSettings(s); currentThumbnails=v; }
 
-  public String getHttpProxy() { return currentHttpProxy == null ? "" : currentHttpProxy; }
+  /** API proxy URL; empty disables proxying (devices that can do HTTPS natively). */
+  public String getHttpProxy() {
+    return currentHttpProxy == null ? Configuration.DEFAULT_HTTP_PROXY : currentHttpProxy;
+  }
+
+  public void saveHttpProxy(String v) throws JSONException {
+    String value = v == null ? "" : v.trim();
+    JSONObject s = settings();
+    s.put("httpProxy", value);
+    saveSettings(s);
+    currentHttpProxy = value;
+  }
+
+  private static String proxyPrefix(String proxy) {
+    String value = proxy == null ? "" : proxy.trim();
+    if (value.length() == 0) {
+      return "";
+    }
+    if (value.endsWith("?") || value.endsWith("&") || value.endsWith("=")) {
+      return value;
+    }
+    return value + "?";
+  }
+
+  /**
+   * Routes an https URL through the configured http proxy. "?url=" style proxies receive the target
+   * URL-encoded; raw "?..." proxies receive it verbatim, matching the server helpers.
+   */
+  public String routeHttp(String url) {
+    if (url == null) {
+      return "";
+    }
+    String proxy = proxyPrefix(getHttpProxy());
+    if (proxy.length() == 0 || !url.startsWith("https://")) {
+      return url;
+    }
+    if (proxy.endsWith("=")) {
+      return proxy + Utils.urlEncode(url);
+    }
+    return proxy + url;
+  }
 }

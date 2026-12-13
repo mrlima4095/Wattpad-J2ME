@@ -11,7 +11,11 @@ public class Configuration {
 
   public static final String STORAGE_SETTINGS = "wattpad.settings";
 
-  public static final String DEFAULT_IMAGE_PROXY = "http://opentty.xyz/proxy.php?url=";
+  public static final String DEFAULT_IMAGE_PROXY = "http://opentty.fun/proxy.php?url=";
+  /** Text/API proxy (Wattpad endpoints). The target URL is appended URL-encoded after "?url=". */
+  public static final String DEFAULT_HTTP_PROXY = "http://opentty.fun/proxy.php?url=";
+  /** Languages offered by the interface picker (two-letter codes). */
+  public static final String[] ALL_LANGUAGES = {"en", "pt"};
   public static final String DEFAULT_WATTPAD_PATH = "file:///SDCard/Wattpad/";
   public static final int DEFAULT_WATTPAD_PAGE_CHARS = 0; // 0 = whole chapter
   public static final int WATTPAD_PAGE_CHARS_MIN = 0;

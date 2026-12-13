@@ -130,7 +130,8 @@ public class Lang {
     "wattpad.users",
     "wattpad.view_archived",
     "wattpad.view_replies",
-    "wattpad.yes"
+    "wattpad.yes",
+    "settings.wattpad_proxy"
   };
 
   private static final String[] EN = {
@@ -256,7 +257,8 @@ public class Lang {
     "Users",
     "View archived",
     "View replies",
-    "Yes"
+    "Yes",
+    "Wattpad proxy URL"
   };
 
   private static final String[] PT = {
@@ -382,7 +384,8 @@ public class Lang {
     "Usuários",
     "Ver arquivados",
     "Ver respostas",
-    "Sim"
+    "Sim",
+    "URL do proxy do Wattpad"
   };
 
   private static void init() {

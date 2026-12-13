@@ -16,7 +16,7 @@ $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (isset($_
 $scheme = $https ? 'https' : 'http';
 $host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : 'localhost';
 $base = $scheme . '://' . $host;
-$imageUrl = $base . '/proxy.php?url=';
+$proxyUrl = $base . '/proxy.php?url=';
 $repo = 'https://github.com/mrlima4095/Wattpad-J2ME';
 ?>
 <!DOCTYPE html>
@@ -39,7 +39,7 @@ a{color:#ff8a3d}.ok{color:#7ee787}.bad{color:#ff7b72}
 <body>
 <div class="wrap">
   <h1>Wattpad J2ME Proxy</h1>
-  <p class="muted">Self-hosted image proxy for the <a href="<?php echo h($repo); ?>">Wattpad J2ME</a> MIDlet. It lets old CLDC/MIDP phones load images over plain HTTP.</p>
+  <p class="muted">Self-hosted HTTP proxy for the <a href="<?php echo h($repo); ?>">Wattpad J2ME</a> MIDlet. It lets old CLDC/MIDP phones load cover images and JSON/text API responses over plain HTTP.</p>
 
   <div class="card">
     <strong>Status</strong>
@@ -51,9 +51,9 @@ a{color:#ff8a3d}.ok{color:#7ee787}.bad{color:#ff7b72}
   </div>
 
   <div class="card">
-    <strong>Image proxy</strong>
-    <p class="muted">Proxies an allowed image through HTTP (used by the app for covers/avatars).</p>
-    <pre><?php echo h($imageUrl); ?>&lt;IMAGE_URL&gt;</pre>
+    <strong>HTTP proxy</strong>
+    <p class="muted">Proxies an allowed URL through HTTP (used by the app for covers, avatars and the Wattpad API).</p>
+    <pre><?php echo h($proxyUrl); ?>&lt;URL&gt;</pre>
   </div>
 
   <div class="card">

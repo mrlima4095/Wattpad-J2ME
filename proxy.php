@@ -1,13 +1,14 @@
 <?php
 /**
- * proxy.php — small, allow-listed image proxy for the Pinterest J2ME client.
+ * proxy.php — small, allow-listed HTTP proxy for the Wattpad J2ME client.
  *
  * MIDP phones usually cannot open HTTPS and many old devices choke on TLS, so
- * the MIDlet fetches pin images through this endpoint:
+ * the MIDlet fetches cover images and JSON/text API responses through this
+ * endpoint (the target URL is URL-encoded after "url="):
  *
- *   /proxy.php?url=https%3A%2F%2Fi.pinimg.com%2F236x%2F...jpg
+ *   /proxy.php?url=https%3A%2F%2Fwww.wattpad.com%2Fapi%2Fv3%2Fstories...
  *
- * Only Pinterest image hosts are allowed by default. Set PROXY_ALLOWED_HOSTS
+ * Only Wattpad hosts are allowed by default. Set PROXY_ALLOWED_HOSTS
  * (comma-separated suffixes) to add your own CDN. Redirects are followed only
  * when they stay inside the allow-list, and responses are limited to
  * PROXY_MAX_BYTES (8 MB by default).
@@ -94,7 +95,7 @@ function proxy_fetch($url, $allowed, $maxBytes)
             CURLOPT_FOLLOWLOCATION => false,
             CURLOPT_CONNECTTIMEOUT => 8,
             CURLOPT_TIMEOUT => 20,
-            CURLOPT_USERAGENT => 'PinterestJ2ME-Proxy/1.0',
+            CURLOPT_USERAGENT => 'WattpadJ2ME-Proxy/1.0',
             CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS,
             CURLOPT_WRITEFUNCTION => function ($handle, $chunk) use (&$body, &$tooLarge, $maxBytes) {
                 if (strlen($body) + strlen($chunk) > $maxBytes) {
@@ -125,8 +126,13 @@ function proxy_fetch($url, $allowed, $maxBytes)
         if ($status < 200 || $status >= 300) {
             return array('error' => 'upstream', 'code' => 502);
         }
-        if (stripos($contentType, 'image/') !== 0) {
-            return array('error' => 'not_image', 'code' => 415);
+        $isImage = stripos($contentType, 'image/') === 0;
+        $isText = stripos($contentType, 'text/') === 0
+            || stripos($contentType, 'application/json') === 0
+            || stripos($contentType, 'application/xml') === 0
+            || stripos($contentType, 'application/javascript') === 0;
+        if (!$isImage && !$isText) {
+            return array('error' => 'not_supported', 'code' => 415);
         }
         return array('body' => $body, 'content_type' => $contentType);
     }
@@ -162,8 +168,8 @@ if (isset($result['error'])) {
     if ($result['error'] === 'too_large') {
         proxy_fail(413, 'Image too large');
     }
-    if ($result['error'] === 'not_image') {
-        proxy_fail(415, 'Upstream response is not an image');
+    if ($result['error'] === 'not_supported') {
+        proxy_fail(415, 'Upstream response type is not supported');
     }
     if ($result['error'] === 'blocked') {
         proxy_fail(403, 'Host not allowed');

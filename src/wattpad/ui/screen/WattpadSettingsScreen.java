@@ -17,9 +17,13 @@ import wattpad.util.Lang;
 /** Wattpad-only settings: reading layout, content filter and search language. */
 public final class WattpadSettingsScreen extends BaseForm {
   private final SettingsManager settings = SettingsManager.getInstance();
+  private final ChoiceGroup uiLanguageGroup;
+  private final String savedLanguageCode;
   private final TextField pageField;
   private final TextField pathField;
+  private final TextField proxyField;
   private final String savedPath;
+  private final String savedProxy;
   private final ChoiceGroup languageGroup;
   private final int[] languageIds;
   private final ChoiceGroup toggles;
@@ -35,6 +39,15 @@ public final class WattpadSettingsScreen extends BaseForm {
     savedPath = settings.getWattpadPath();
     savedLanguage = settings.getWattpadLanguage();
     savedMature = settings.getCurrentWattpadMature();
+    savedLanguageCode = settings.getCurrentLanguage();
+    savedProxy = settings.getHttpProxy();
+
+    uiLanguageGroup = new ChoiceGroup(Lang.tr("settings.language"), ChoiceGroup.POPUP);
+    for (int i = 0; i < Configuration.ALL_LANGUAGES.length; i++) {
+      uiLanguageGroup.append(languageDisplayName(Configuration.ALL_LANGUAGES[i]), null);
+    }
+    uiLanguageGroup.setSelectedIndex(languageIndexFor(savedLanguageCode), true);
+    append(uiLanguageGroup);
 
     pageField =
         new TextField(
@@ -47,6 +60,10 @@ public final class WattpadSettingsScreen extends BaseForm {
     pathField =
         new TextField(Lang.tr("settings.wattpad_path"), savedPath, 256, TextField.URL);
     append(pathField);
+
+    proxyField =
+        new TextField(Lang.tr("settings.wattpad_proxy"), savedProxy, 256, TextField.URL);
+    append(proxyField);
 
     languageIds = WattpadApi.getLanguageIds();
     String[] languages = new String[languageIds.length + 1];
@@ -94,6 +111,8 @@ public final class WattpadSettingsScreen extends BaseForm {
   private boolean isDirty() {
     return savedPage != parsePage(pageField.getString())
         || !savedPath.equals(pathField.getString().trim())
+        || !savedProxy.equals(proxyField.getString().trim())
+        || !savedLanguageCode.equals(selectedLanguageCode())
         || savedLanguage != selectedLanguage()
         || savedMature != selectedMature();
   }
@@ -102,6 +121,7 @@ public final class WattpadSettingsScreen extends BaseForm {
     int page = parsePage(pageField.getString());
     int language = selectedLanguage();
     int mature = selectedMature();
+    String languageCode = selectedLanguageCode();
     try {
       if (page != savedPage) {
         settings.saveWattpadPageChars(page);
@@ -110,16 +130,52 @@ public final class WattpadSettingsScreen extends BaseForm {
       if (!path.equals(savedPath)) {
         settings.saveWattpadPath(path);
       }
+      String proxy = proxyField.getString().trim();
+      if (!proxy.equals(savedProxy)) {
+        settings.saveHttpProxy(proxy);
+      }
       if (language != savedLanguage) {
         settings.saveWattpadLanguage(language);
       }
       if (mature != savedMature) {
         settings.saveWattpadMature(mature);
       }
-      navigator.back();
+      boolean languageChanged = !languageCode.equals(savedLanguageCode);
+      if (languageChanged) {
+        // saveCurrentLanguage applies Lang.setLang immediately.
+        settings.saveCurrentLanguage(languageCode);
+        Commands.refresh();
+      }
+      if (languageChanged) {
+        // Rebuild the root screen so every label uses the new language.
+        navigator.setRoot(new WattpadScreen(navigator));
+      } else {
+        navigator.back();
+      }
     } catch (Exception e) {
       navigator.showAlert(Lang.tr("settings.error.save_failed"), AlertType.ERROR);
     }
+  }
+
+  private static String languageDisplayName(String code) {
+    return "pt".equals(code) ? "Português" : "English";
+  }
+
+  private int languageIndexFor(String code) {
+    for (int i = 0; i < Configuration.ALL_LANGUAGES.length; i++) {
+      if (Configuration.ALL_LANGUAGES[i].equals(code)) {
+        return i;
+      }
+    }
+    return 0;
+  }
+
+  private String selectedLanguageCode() {
+    int index = uiLanguageGroup.getSelectedIndex();
+    if (index < 0 || index >= Configuration.ALL_LANGUAGES.length) {
+      return "en";
+    }
+    return Configuration.ALL_LANGUAGES[index];
   }
 
   private int languageIndex(int id) {
