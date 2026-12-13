@@ -9,7 +9,7 @@ cd "$SCRIPT_DIR"
 BUILD_DIR="build/standalone"
 COMPILED_DIR="$BUILD_DIR/compiled"
 DIST_DIR="dist"
-VERSION="${VERSION:-1.0.0}"
+VERSION="${VERSION:-1.0}"
 
 RUN_JAVA="${RUN_JAVA:-$(command -v java)}"
 PROGUARD_JAR="lib/proguard-ant.jar"
@@ -64,7 +64,7 @@ cat > "$MANIFEST" <<MF
 Manifest-Version: 1.0
 MIDlet-1: Wattpad, /wattpad.png, wattpad.WattpadMIDlet
 MIDlet-Name: Wattpad
-MIDlet-Vendor: mr Lima
+MIDlet-Vendor: Mr Lima
 MIDlet-Version: ${VERSION}
 MIDlet-Description: Read Wattpad stories on J2ME phones
 MicroEdition-Profile: MIDP-2.0
@@ -99,7 +99,7 @@ JAR_SIZE=$(wc -c < "$DIST_DIR/Wattpad.jar" | tr -d ' ')
 cat > "$DIST_DIR/Wattpad.jad" <<JAD
 MIDlet-1: Wattpad, /wattpad.png, wattpad.WattpadMIDlet
 MIDlet-Name: Wattpad
-MIDlet-Vendor: mr Lima
+MIDlet-Vendor: Mr Lima
 MIDlet-Version: ${VERSION}
 MIDlet-Description: Read Wattpad stories on J2ME phones
 MIDlet-Jar-URL: Wattpad.jar

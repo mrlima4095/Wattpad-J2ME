@@ -65,6 +65,9 @@ public final class WattpadScreen extends BaseForm {
     addCommand(settingsCommand);
     addCommand(useHistory);
     addCommand(clearHistory);
+    // On the start screen "Back" means leaving the app, so show "Exit" and ask first.
+    removeCommand(Commands.back());
+    addCommand(Commands.exit());
   }
 
   protected void handleCommand(Command c, Displayable d) {
@@ -78,6 +81,8 @@ public final class WattpadScreen extends BaseForm {
       navigator.forward(new WattpadSettingsScreen(navigator));
     } else if (c == useHistory) {
       useSelectedHistory();
+    } else if (c == Commands.exit()) {
+      promptExit();
     } else if (c == clearHistory) {
       navigator.showConfirmationAlert(
           Lang.tr("open_uri.clear") + "?",
@@ -88,6 +93,19 @@ public final class WattpadScreen extends BaseForm {
             }
           });
     }
+  }
+
+  private void promptExit() {
+    navigator.showConfirmationAlert(
+        Lang.tr("confirm.exit"),
+        new Runnable() {
+          public void run() {
+            WattpadMIDlet app = WattpadMIDlet.getInstance();
+            if (app != null) {
+              app.exitApp();
+            }
+          }
+        });
   }
 
   /** Opens the most recently read story directly at its saved chapter and page. */

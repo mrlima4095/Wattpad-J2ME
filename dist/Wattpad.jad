@@ -1,9 +1,9 @@
 MIDlet-1: Wattpad, /wattpad.png, wattpad.WattpadMIDlet
 MIDlet-Name: Wattpad
-MIDlet-Vendor: mr Lima
-MIDlet-Version: 1.0.0
+MIDlet-Vendor: Mr Lima
+MIDlet-Version: 1.0
 MIDlet-Description: Read Wattpad stories on J2ME phones
 MIDlet-Jar-URL: Wattpad.jar
-MIDlet-Jar-Size: 121652
+MIDlet-Jar-Size: 123467
 MicroEdition-Profile: MIDP-2.0
 MicroEdition-Configuration: CLDC-1.1
